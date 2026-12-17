@@ -31,7 +31,9 @@ impl Session<GGRSConfig> for P2PSession<GGRSConfig> {
         let mut events: Vec<String> = vec![];
 
         for event in self.events() {
-            info!("Event: {:?}", event);
+            if !matches!(event, GgrsEvent::WaitRecommendation { .. }) {
+                info!("Event: {:?}", event);
+            }
 
             match event {
                 GgrsEvent::Synchronizing { addr, total, count } => {
@@ -186,19 +188,21 @@ impl Session<GGRSConfig> for SpectatorSession<GGRSConfig> {
         let mut events: Vec<String> = vec![];
 
         for event in (self).events() {
+            if !matches!(event, GgrsEvent::WaitRecommendation { .. }) {
+                info!("Event: {:?}", event);
+            }
+
             match event {
                 GgrsEvent::Synchronizing { addr, total, count } => {
                     let str = format!(
                         "Synchronizing with {} total {} count {}",
                         addr, total, count
                     );
-                    println!("{}", str);
 
                     events.push(str)
                 }
                 GgrsEvent::Synchronized { addr } => {
                     let str = format!("Synchronized with {addr}");
-                    println!("{}", str);
 
                     events.push(str)
                 }
@@ -206,7 +210,6 @@ impl Session<GGRSConfig> for SpectatorSession<GGRSConfig> {
                     netplay.mark_host_gone();
 
                     let str = format!("Disconnected from {addr}");
-                    println!("{}", str);
 
                     events.push(str)
                 }
@@ -219,21 +222,18 @@ impl Session<GGRSConfig> for SpectatorSession<GGRSConfig> {
                         "NetworkInterrupted with {}, will disconnect in {} ms",
                         addr, disconnect_timeout
                     );
-                    println!("{}", str);
 
                     events.push(str)
                 }
 
                 GgrsEvent::WaitRecommendation { skip_frames } => {
                     let str = format!("WaitRecommendation skip frames {} (Ignored)", skip_frames);
-                    println!("{}", str);
 
                     events.push(str)
                 }
 
                 GgrsEvent::NetworkResumed { addr } => {
                     let str = format!("NetworkResumed with {}", addr);
-                    println!("{}", str);
 
                     events.push(str)
                 }

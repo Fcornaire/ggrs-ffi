@@ -8,7 +8,7 @@ use crate::{
         action_result::ActionResult,
         unmanaged::{safe_bytes::SafeBytes, unmanaged_bytes::UnmanagedBytes},
     },
-    guard_netplay_instance, has_netplay_disconnected,
+    guard_netplay_instance, has_netplay_disconnected, logs,
     model::{
         ffi::{input_ffi::Inputs, netplay_request_ffi::NetplayRequests},
         game_state::GameState,
@@ -100,6 +100,19 @@ pub unsafe extern "C" fn netplay_events_free(events: Events) {
             let _ = CString::from_raw(s);
         }
     }
+}
+
+#[no_mangle]
+pub extern "C" fn netplay_logs() -> Events {
+    logs::init();
+
+    let lines = logs::take();
+
+    if lines.is_empty() {
+        return Events::empty();
+    }
+
+    Events::new(lines)
 }
 
 #[no_mangle]
