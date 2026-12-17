@@ -17,6 +17,7 @@ pub mod config;
 pub mod core;
 pub mod exts;
 pub mod ffi;
+pub mod logs;
 pub mod model;
 pub mod neplay;
 pub mod ping_measurement;
@@ -25,12 +26,7 @@ pub mod session;
 pub mod transport;
 
 static NETPLAY_INSTANCE: Lazy<Mutex<Netplay>> = Lazy::new(|| {
-    tracing_subscriber::fmt()
-        .compact()
-        .with_thread_names(true)
-        .with_target(false)
-        .with_max_level(tracing::Level::INFO)
-        .init();
+    logs::init();
 
     Mutex::new(Netplay::new(None))
 });
