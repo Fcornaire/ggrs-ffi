@@ -38,6 +38,15 @@ jobs:
         working-directory: core
         run: cargo build --release --target ${{ matrix.target }}
 
+      - name: Check the rtc fork is used
+        working-directory: core
+        shell: bash
+        run: |
+          if grep -q 'patch.unused' Cargo.lock; then
+            echo "::error::The rtc fork is not used: check core/Cargo.toml"
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
