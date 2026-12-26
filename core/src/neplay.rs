@@ -783,10 +783,6 @@ impl Netplay {
             None => return Err(format!("No local player handle")),
         };
 
-        if self.remote_player_handles.is_empty() {
-            return Err(format!("No remote player handle"));
-        }
-
         if let Err(e) = session.add_local_input(local_handle, input) {
             return Err(format!("Couldn't added local input : {}", e));
         }
